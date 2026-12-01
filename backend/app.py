@@ -3,11 +3,18 @@ from pathlib import Path
 from flask import Flask, jsonify, request
 from models import Comment, Project, Task, db
 
+from pathlib import Path
+from flask import Flask, jsonify, request
+from models import Comment, Project, Task, db
+from auth import auth_bp, bcrypt
+
 app = Flask(__name__)
 BASE_DIR = Path(__file__).resolve().parent
 app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{(BASE_DIR / 'instance' / 'taskflow.db').as_posix()}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db.init_app(app)
+bcrypt.init_app(app)
+app.register_blueprint(auth_bp)
 
 ALLOWED_STATUSES = {"open", "in_progress", "done"}
 
