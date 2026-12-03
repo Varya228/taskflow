@@ -13,6 +13,11 @@ logging.basicConfig(
     handlers=[logging.FileHandler("app.log"), logging.StreamHandler()],
 )
 
+from pathlib import Path
+from flask import Flask, jsonify, request
+from models import Comment, Project, Task, db
+from auth import auth_bp, bcrypt
+
 app = Flask(__name__)
 BASE_DIR = Path(__file__).resolve().parent
 app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{
