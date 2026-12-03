@@ -33,6 +33,7 @@ def register():
 
     return jsonify({"id": user.id, "username": user.username}), 201
 
+
 @auth_bp.post("/login")
 def login():
     data = request.get_json(silent=True) or {}
