@@ -1,22 +1,42 @@
 # учебная версия API: CRUD задач
-from pathlib import Path
-from flask import Flask, jsonify, request
-from models import Comment, Project, Task, db
-
+import logging
 from pathlib import Path
 from flask import Flask, jsonify, request
 from models import Comment, Project, Task, db
 from auth import auth_bp, bcrypt
 
+# Логирование: только время, уровень и сообщение.
+# Пароли, токены и тела запросов в лог не пишутся.
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+    handlers=[logging.FileHandler("app.log"), logging.StreamHandler()],
+)
+
 app = Flask(__name__)
 BASE_DIR = Path(__file__).resolve().parent
-app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{(BASE_DIR / 'instance' / 'taskflow.db').as_posix()}"
+DB_PATH = BASE_DIR / "instance" / "taskflow.db"
+app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{DB_PATH.as_posix()}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db.init_app(app)
 bcrypt.init_app(app)
 app.register_blueprint(auth_bp)
 
+app.logger.info("TaskFlow started")
+
 ALLOWED_STATUSES = {"open", "in_progress", "done"}
+
+
+@app.after_request
+def log_request(response):
+    # Только метод, путь (без query-строки) и код ответа.
+    app.logger.info(
+        "%s %s -> %s",
+        request.method,
+        request.path,
+        response.status_code,
+    )
+    return response
 
 
 def task_to_dict(task):
@@ -170,5 +190,16 @@ def get_comments(task_id):
     return jsonify([{"id": c.id, "text": c.text} for c in task.comments])
 
 
+@app.errorhandler(404)
+def not_found(exc):
+    return jsonify({"error": "not found"}), 404
+
+
+@app.errorhandler(500)
+def server_error(exc):
+    app.logger.exception("Unhandled server error")
+    return jsonify({"error": "internal server error"}), 500
+
+
 if __name__ == "__main__":
-    app.run(debug=True, use_reloader=False)
+    app.run(debug=False, use_reloader=False)

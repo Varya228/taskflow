@@ -33,6 +33,7 @@ def register():
 
     return jsonify({"id": user.id, "username": user.username}), 201
 
+
 @auth_bp.post("/login")
 def login():
     data = request.get_json(silent=True) or {}
@@ -40,7 +41,8 @@ def login():
     password = str(data.get("password", ""))
 
     user = User.query.filter_by(email=email).first()
-    if user is None or not bcrypt.check_password_hash(user.password_hash, password):
+    if user is None or not bcrypt.check_password_hash(
+            user.password_hash, password):
         return jsonify({"error": "invalid email or password"}), 401
 
     return jsonify({"id": user.id, "username": user.username}), 200
