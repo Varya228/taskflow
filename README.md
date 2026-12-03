@@ -1,5 +1,6 @@
 # TaskFlow
 
+[![CI](https://github.com/Varya228/taskflow/actions/workflows/ci.yml/badge.svg)](https://github.com/Varya228/taskflow/actions/workflows/ci.yml)
 TaskFlow - учебный REST API на Flask для управления задачами. Задачи группируются по проектам, к ним можно оставлять комментарии, а пользователи регистрируются и входят с паролем, который хранится в виде bcrypt-хеша.
 
 ## Возможности
