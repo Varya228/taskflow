@@ -15,11 +15,8 @@ logging.basicConfig(
 
 app = Flask(__name__)
 BASE_DIR = Path(__file__).resolve().parent
-app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{
-    (
-        BASE_DIR /
-        'instance' /
-        'taskflow.db').as_posix()}"
+DB_PATH = BASE_DIR / "instance" / "taskflow.db"
+app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{DB_PATH.as_posix()}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db.init_app(app)
 bcrypt.init_app(app)
@@ -37,7 +34,8 @@ def log_request(response):
         "%s %s -> %s",
         request.method,
         request.path,
-        response.status_code)
+        response.status_code,
+    )
     return response
 
 
@@ -193,12 +191,12 @@ def get_comments(task_id):
 
 
 @app.errorhandler(404)
-def not_found(error):
+def not_found(exc):
     return jsonify({"error": "not found"}), 404
 
 
 @app.errorhandler(500)
-def server_error(error):
+def server_error(exc):
     app.logger.exception("Unhandled server error")
     return jsonify({"error": "internal server error"}), 500
 
